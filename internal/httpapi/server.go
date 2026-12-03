@@ -29,6 +29,8 @@ type specRepository interface {
 	SaveAPISpec(context.Context, string, *openapi.ParsedSpec) error
 	ListAPISpecs(context.Context) ([]database.APISpecRecord, error)
 	GetAPISpec(context.Context, string) (*openapi.ParsedSpec, error)
+	ListAPISecurityFindings(context.Context, string) ([]database.APISecurityFindingRecord, error)
+
 }
 
 type API struct {
@@ -99,6 +101,7 @@ func newServer(addr string, db *database.Database) *http.Server {
 	mux.HandleFunc("POST /api/v1/specs", api.uploadSpec)
 	mux.HandleFunc("GET /api/v1/specs", api.listSpecs)
 	mux.HandleFunc("GET /api/v1/specs/{id}", api.getSpec)
+        mux.HandleFunc("GET /api/v1/specs/{id}/findings", api.listAPISecurityFindings)
 
 	return &http.Server{
 		Addr:              addr,
@@ -376,6 +379,37 @@ func (a *API) getSpec(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"id":   id,
 		"spec": spec,
+	})
+}
+func (a *API) listAPISecurityFindings(w http.ResponseWriter, r *http.Request) {
+	if a.specs == nil {
+		writeError(w, http.StatusServiceUnavailable, "API inventory requires database storage")
+		return
+	}
+
+	id := strings.TrimSpace(r.PathValue("id"))
+	if id == "" {
+		writeError(w, http.StatusBadRequest, "specification ID is required")
+		return
+	}
+
+	// Confirm the specification exists before querying its findings.
+	_, err := a.specs.GetAPISpec(r.Context(), id)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "API specification not found")
+		return
+	}
+
+	findings, err := a.specs.ListAPISecurityFindings(r.Context(), id)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not load API security findings")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"spec_id":  id,
+		"count":    len(findings),
+		"findings": findings,
 	})
 }
 

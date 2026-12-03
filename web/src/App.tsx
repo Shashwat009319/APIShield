@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 
 import "./App.css";
+import APIInventory from "./APIInventory";
 
 const API_BASE = "http://127.0.0.1:8080";
 
@@ -760,39 +761,7 @@ function App() {
             </>
           )}
 
-          {activePage === "API Inventory" && (
-            <>
-              <section className="intro-row">
-                <div>
-                  <div className="eyebrow">
-                    ASSET MANAGEMENT / INVENTORY
-                  </div>
-
-                  <h1>
-                    Assessed targets<span>.</span>
-                  </h1>
-
-                  <p>
-                    Inventory of URLs assessed by APIShield.
-                  </p>
-                </div>
-              </section>
-
-              <section className="data-panel findings-panel">
-                <div className="panel-header findings-title">
-                  <h3>{scans.length} assessed targets</h3>
-                </div>
-
-                {scans.length === 0 ? (
-                  <div className="empty-state compact">
-                    Your inventory is empty.
-                  </div>
-                ) : (
-                  <ScanTable scans={scans.slice().reverse()} />
-                )}
-              </section>
-            </>
-          )}
+          {activePage === "API Inventory" && <APIInventory />}
 
           {activePage === "Analytics" && (
             <>

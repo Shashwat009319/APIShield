@@ -1,3 +1,4 @@
+
 package database
 
 import (
@@ -39,6 +40,24 @@ type APISpecRecord struct {
 	Description    string
 	EndpointCount  int
 	ImportedAt     time.Time
+}
+
+type APISecurityFindingRecord struct {
+	ID          int64     `json:"id"`
+	SpecID      string    `json:"spec_id"`
+	RuleID      string    `json:"rule_id"`
+	Title       string    `json:"title"`
+	Severity    string    `json:"severity"`
+	Category    string    `json:"category"`
+	Description string    `json:"description"`
+	Evidence    string    `json:"evidence"`
+	Remediation string    `json:"remediation"`
+	Endpoint    string    `json:"endpoint"`
+	Method      string    `json:"method"`
+	Path        string    `json:"path"`
+	OperationID string    `json:"operation_id"`
+	Status      string    `json:"status"`
+	CreatedAt   time.Time `json:"created_at"`
 }
 
 func Open(ctx context.Context, databaseURL string) (*Database, error) {
@@ -203,7 +222,8 @@ func (db *Database) ListScans(ctx context.Context) ([]ScanRecord, error) {
 	return scans, nil
 }
 
-// SaveAPISpec stores an OpenAPI document and its endpoints atomically.
+// SaveAPISpec stores an OpenAPI document, its endpoints, and its
+// security-analysis findings in one database transaction.
 func (db *Database) SaveAPISpec(
 	ctx context.Context,
 	id string,
@@ -212,6 +232,8 @@ func (db *Database) SaveAPISpec(
 	if spec == nil {
 		return fmt.Errorf("OpenAPI specification is nil")
 	}
+
+	securityFindings := openapi.AnalyzeSecurity(spec)
 
 	tx, err := db.Pool.Begin(ctx)
 	if err != nil {
@@ -268,11 +290,93 @@ func (db *Database) SaveAPISpec(
 		}
 	}
 
+	for _, finding := range securityFindings {
+		_, err = tx.Exec(ctx, `
+			INSERT INTO api_security_findings
+				(spec_id, rule_id, title, severity, category,
+				 description, evidence, remediation, endpoint,
+				 method, path, operation_id)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+			ON CONFLICT (spec_id, rule_id, method, path) DO NOTHING
+		`,
+			id,
+			finding.RuleID,
+			finding.Title,
+			finding.Severity,
+			finding.Category,
+			finding.Description,
+			finding.Evidence,
+			finding.Remediation,
+			finding.Endpoint,
+			finding.Method,
+			finding.Path,
+			finding.OperationID,
+		)
+		if err != nil {
+			return fmt.Errorf("insert API security finding %s: %w",
+				finding.RuleID, err)
+		}
+	}
+
 	if err := tx.Commit(ctx); err != nil {
-		return fmt.Errorf("commit API specification: %w", err)
+		return fmt.Errorf("commit API specification transaction: %w", err)
 	}
 
 	return nil
+}
+
+// ListAPISecurityFindings retrieves the security findings for one
+// imported API specification, newest first.
+func (db *Database) ListAPISecurityFindings(
+	ctx context.Context,
+	specID string,
+) ([]APISecurityFindingRecord, error) {
+	rows, err := db.Pool.Query(ctx, `
+		SELECT id, spec_id, rule_id, title, severity, category,
+		       description, evidence, remediation, endpoint,
+		       method, path, operation_id, status, created_at
+		FROM api_security_findings
+		WHERE spec_id = $1
+		ORDER BY created_at DESC, id DESC
+	`, specID)
+	if err != nil {
+		return nil, fmt.Errorf("query API security findings: %w", err)
+	}
+	defer rows.Close()
+
+	findings := make([]APISecurityFindingRecord, 0)
+
+	for rows.Next() {
+		var finding APISecurityFindingRecord
+
+		if err := rows.Scan(
+			&finding.ID,
+			&finding.SpecID,
+			&finding.RuleID,
+			&finding.Title,
+			&finding.Severity,
+			&finding.Category,
+			&finding.Description,
+			&finding.Evidence,
+			&finding.Remediation,
+			&finding.Endpoint,
+			&finding.Method,
+			&finding.Path,
+			&finding.OperationID,
+			&finding.Status,
+			&finding.CreatedAt,
+		); err != nil {
+			return nil, fmt.Errorf("read API security finding: %w", err)
+		}
+
+		findings = append(findings, finding)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate API security findings: %w", err)
+	}
+
+	return findings, nil
 }
 
 // ListAPISpecs retrieves imported specifications, newest first.

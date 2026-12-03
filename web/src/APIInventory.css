@@ -1,0 +1,228 @@
+
+/* API SECURITY FINDINGS */
+
+.inventory-findings-section {
+  margin-top: 30px;
+  padding-top: 25px;
+  border-top: 1px solid rgba(130, 110, 150, 0.25);
+}
+
+.inventory-findings-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.inventory-findings-header h2 {
+  margin: 9px 0 6px;
+  font-size: 23px;
+}
+
+.inventory-findings-header p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  opacity: 0.7;
+}
+
+.inventory-finding-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.inventory-finding-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid rgba(130, 110, 150, 0.22);
+  border-radius: 4px;
+}
+
+.inventory-finding-stat span {
+  font-size: 11px;
+  line-height: 1.4;
+  opacity: 0.7;
+}
+
+.inventory-finding-stat strong {
+  font-size: 25px;
+  font-weight: 650;
+}
+
+.inventory-finding-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.inventory-finding-card {
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid rgba(130, 110, 150, 0.25);
+  border-radius: 4px;
+  background: rgba(130, 110, 150, 0.035);
+}
+
+.inventory-finding-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.inventory-rule-id {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #b78ad7;
+}
+
+.inventory-finding-card-header h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.inventory-finding-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.inventory-finding-badges .severity {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.inventory-finding-badges .severity-info {
+  background: rgba(75, 130, 200, 0.15);
+  color: #4385c5;
+}
+
+.inventory-finding-badges .severity-low {
+  background: rgba(65, 155, 115, 0.15);
+  color: #32936b;
+}
+
+.inventory-finding-badges .severity-medium {
+  background: rgba(190, 145, 65, 0.16);
+  color: #ae8338;
+}
+
+.inventory-finding-badges .severity-high,
+.inventory-finding-badges .severity-critical {
+  background: rgba(210, 75, 90, 0.14);
+  color: #c34e60;
+}
+
+.inventory-finding-status {
+  display: inline-block;
+  padding: 6px 9px;
+  border: 1px solid rgba(130, 110, 150, 0.3);
+  border-radius: 3px;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.inventory-finding-description {
+  margin: 14px 0;
+  font-size: 13px;
+  line-height: 1.7;
+  opacity: 0.8;
+}
+
+.inventory-finding-endpoint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 11px;
+  border: 1px solid rgba(130, 110, 150, 0.18);
+  border-radius: 3px;
+}
+
+.inventory-finding-endpoint code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.inventory-finding-detail,
+.inventory-finding-remediation {
+  margin-top: 12px;
+  padding: 13px;
+  border-radius: 3px;
+  background: rgba(130, 110, 150, 0.07);
+}
+
+.inventory-finding-detail strong,
+.inventory-finding-remediation strong {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+}
+
+.inventory-finding-detail p,
+.inventory-finding-remediation p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+
+.inventory-finding-remediation {
+  border-left: 3px solid #b78ad7;
+}
+
+.inventory-finding-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+@media (max-width: 850px) {
+  .inventory-finding-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inventory-findings-header {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 550px) {
+  .inventory-finding-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .inventory-finding-card {
+    padding: 14px;
+  }
+
+  .inventory-finding-card-header {
+    flex-direction: column;
+  }
+
+  .inventory-finding-badges {
+    justify-content: flex-start;
+  }
+}
